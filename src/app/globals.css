@@ -10,3 +10,29 @@ body {
   color: var(--foreground);
   font-family: var(--font-body);
 }
+
+/*
+ * Leaflet styles itself with fixed colours; these rules re-skin the map's pins
+ * and popups with Arc's dark tokens. CSS beats the SVG attributes Leaflet sets.
+ */
+.event-pin {
+  stroke: var(--background);
+  stroke-width: 2;
+  fill: var(--accent);
+  fill-opacity: 0.9;
+}
+
+.leaflet-container {
+  background: var(--surface-muted);
+  font-family: var(--font-body);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface-raised);
+  color: var(--foreground);
+}
+
+.leaflet-container .leaflet-popup-content a {
+  color: var(--accent);
+}
