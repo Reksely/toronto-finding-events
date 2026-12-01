@@ -21,8 +21,9 @@ const TORONTO_CENTRE: [number, number] = [43.6532, -79.3832];
 const CITY_ZOOM = 12;
 const SELECTED_ZOOM = 15;
 
-// CARTO Dark Matter: free, no API key, matches the Arc dark theme (DECISIONS.md D6).
-const TILES_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+// CARTO Dark Matter: free key, matches the Arc dark theme (DECISIONS.md D6).
+// Without a valid key CARTO serves "API key required" watermark tiles instead of the map.
+const TILES_URL = `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${process.env.NEXT_PUBLIC_CARTO_KEY ?? ""}`;
 const TILES_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 

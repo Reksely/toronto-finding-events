@@ -74,5 +74,6 @@ The database stores times as `timestamptz`. All display text and date presets ("
 | `SUPABASE_URL` | `.env.local` | Project URL |
 | `SUPABASE_ANON_KEY` | `.env.local` | Read-only access through RLS. Only used on the server. |
 | `ARC_PRO_TOKEN` | `.env.local` | Arc UI Pro licence |
+| `NEXT_PUBLIC_CARTO_KEY` | `.env.local` | CARTO Basemaps key for the map tiles. Sent to the browser in tile URLs, which CARTO expects. Free at https://carto.com/basemaps/apikey |
 
 Every `.env*` file is gitignored. The service-role key belongs to GrokBot and never goes into this repo.
