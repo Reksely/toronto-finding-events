@@ -27,14 +27,54 @@ body {
   font-family: var(--font-body);
 }
 
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-  background: var(--surface-raised);
-  color: var(--foreground);
+/*
+ * The popup holds an Arc Card (event-map.tsx), so Leaflet's white box, padding and
+ * fonts are stripped and the Card shows through. leaflet.css loads after this file,
+ * so every rule is scoped under .leaflet-container .event-popup to outrank it.
+ */
+.leaflet-container .event-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: transparent;
+  box-shadow: var(--shadow-floating);
 }
 
-.leaflet-container .leaflet-popup-content a {
-  color: var(--accent);
+.leaflet-container .event-popup .leaflet-popup-content {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+.leaflet-container .event-popup .leaflet-popup-tip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+/* Styled like Arc Card's own close control, so it stays readable over the Event image. */
+.leaflet-container .event-popup a.leaflet-popup-close-button {
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--surface-raised) 74%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--foreground);
+  font: 1.125rem/1 var(--font-body);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.leaflet-container .event-popup a.leaflet-popup-close-button:hover {
+  background: var(--surface-raised);
+  color: var(--foreground);
 }
 
 /*

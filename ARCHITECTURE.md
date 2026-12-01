@@ -48,7 +48,7 @@ src/
     arc/                       Arc UI source (generated, do not hand-edit)
     explorer.tsx               client: holds filters + selectedId, renders the three below
     event-filters.tsx          search field, category chips, date presets/range, free switch
-    event-list.tsx             Arc Cards, scroll-into-view on selection, empty state
+    event-list.tsx             Arc Cards (their parts reused by the map popup), scroll-into-view, empty state
     event-map.tsx              Leaflet map; loaded with next/dynamic, ssr: false
 ```
 

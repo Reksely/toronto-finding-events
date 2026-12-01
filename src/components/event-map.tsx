@@ -14,12 +14,15 @@ import "leaflet/dist/leaflet.css";
 import type { CircleMarker as LeafletCircleMarker } from "leaflet";
 import { useEffect, useRef, type RefObject } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import { Card } from "@/components/arc/card/card";
 import type { Event } from "@/lib/events";
-import { formatEventDates } from "@/lib/format-event";
+import { EventFacts, eventImage, SignUpButton } from "./event-list";
 
 const TORONTO_CENTRE: [number, number] = [43.6532, -79.3832];
 const CITY_ZOOM = 12;
 const SELECTED_ZOOM = 15;
+/** The popup Card's width in px: about the list's card width, so the two read as the same Card. */
+const POPUP_WIDTH = 288;
 
 // CARTO Dark Matter: free key, matches the Arc dark theme (DECISIONS.md D6).
 // Without a valid key CARTO serves "API key required" watermark tiles instead of the map.
@@ -68,7 +71,7 @@ export function EventMap({ events, selection, onSelect, onDeselect }: EventMapPr
               popupclose: () => onDeselect(event.id),
             }}
           >
-            <Popup>
+            <Popup className="event-popup" minWidth={POPUP_WIDTH} maxWidth={POPUP_WIDTH}>
               <EventPopup event={event} />
             </Popup>
           </CircleMarker>
@@ -79,17 +82,20 @@ export function EventMap({ events, selection, onSelect, onDeselect }: EventMapPr
   );
 }
 
-/** Returns the popup body for one Event: title, date, Venue and sign-up link (R12). */
+/**
+ * Returns the popup body for one Event: the same Arc Card as its list item, with
+ * image, title, Category, dates, price, Venue and sign-up button (R12).
+ */
 function EventPopup({ event }: { event: Event }) {
   return (
-    <div className="flex flex-col gap-1">
-      <strong>{event.title}</strong>
-      <span>{formatEventDates(event.starts_at, event.ends_at)}</span>
-      <span>{event.venue_name}</span>
-      <a href={event.url} target="_blank" rel="noopener noreferrer">
-        Sign up / Details
-      </a>
-    </div>
+    <Card
+      title={event.title}
+      media={eventImage(event)}
+      meta={event.venue_name}
+      action={<SignUpButton event={event} />}
+    >
+      <EventFacts event={event} />
+    </Card>
   );
 }
 

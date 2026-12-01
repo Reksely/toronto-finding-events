@@ -72,31 +72,13 @@ function EventCard({ event, selected, onSelect }: { event: Event; selected: bool
     if (selected) itemRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [selected]);
 
-  // GrokBot images come from any host, so a plain <img> avoids listing every domain for next/image.
-  // eslint-disable-next-line @next/next/no-img-element
-  const image = event.image_url ? <img src={event.image_url} alt="" className="h-32 w-full object-cover" /> : undefined;
-
-  const signUpButton = (
-    <Button
-      size="sm"
-      variant="secondary"
-      onClick={(clickEvent) => {
-        // Signing up is not selecting: keep the click from reaching the card and moving the map.
-        clickEvent.stopPropagation();
-        window.open(event.url, "_blank", "noopener,noreferrer");
-      }}
-    >
-      Sign up / Details
-    </Button>
-  );
-
   return (
     <li ref={itemRef}>
       <Card
         title={event.title}
-        media={image}
+        media={eventImage(event)}
         meta={event.venue_name}
-        action={signUpButton}
+        action={<SignUpButton event={event} />}
         role="button"
         tabIndex={0}
         aria-pressed={selected}
@@ -112,12 +94,47 @@ function EventCard({ event, selected, onSelect }: { event: Event; selected: bool
           }
         }}
       >
-        <div className="mt-2 flex flex-col items-start gap-1 text-sm" style={{ color: "var(--text-secondary)" }}>
-          <Badge size="sm" pill>{categoryLabel(event.category)}</Badge>
-          <span>{formatEventDates(event.starts_at, event.ends_at)}</span>
-          <span>{formatPrice(event)}</span>
-        </div>
+        <EventFacts event={event} />
       </Card>
     </li>
+  );
+}
+
+/**
+ * Returns the Event's image for a Card's media slot, or undefined when GrokBot found none,
+ * so the Card leaves out its media area. Shared with the map popup.
+ */
+export function eventImage(event: Event) {
+  if (!event.image_url) return undefined;
+  // GrokBot images come from any host, so a plain <img> avoids listing every domain for next/image.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={event.image_url} alt="" className="h-32 w-full object-cover" />;
+}
+
+/** Returns the Category badge, date line and price line under a Card's title. Shared with the map popup. */
+export function EventFacts({ event }: { event: Event }) {
+  return (
+    <div className="mt-2 flex flex-col items-start gap-1 text-sm" style={{ color: "var(--text-secondary)" }}>
+      <Badge size="sm" pill>{categoryLabel(event.category)}</Badge>
+      <span>{formatEventDates(event.starts_at, event.ends_at)}</span>
+      <span>{formatPrice(event)}</span>
+    </div>
+  );
+}
+
+/** Returns the button that opens the Event's Sign-up URL in a new tab. Shared with the map popup. */
+export function SignUpButton({ event }: { event: Event }) {
+  return (
+    <Button
+      size="sm"
+      variant="secondary"
+      onClick={(clickEvent) => {
+        // Signing up is not selecting: keep the click from reaching the card and moving the map.
+        clickEvent.stopPropagation();
+        window.open(event.url, "_blank", "noopener,noreferrer");
+      }}
+    >
+      Sign up / Details
+    </Button>
   );
 }
