@@ -12,23 +12,36 @@ import { Button } from "@/components/arc/button/button";
 import { Card } from "@/components/arc/card/card";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import type { Event } from "@/lib/events";
-import { formatEventDates, formatPrice } from "@/lib/format-event";
+import { categoryLabel, formatEventDates, formatPrice } from "@/lib/format-event";
 import { useEffect, useRef } from "react";
 
 type EventListProps = {
   events: Event[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  /** Resets every filter. Null when there is nothing upcoming at all, so no filter is hiding anything. */
+  onClearFilters: (() => void) | null;
 };
 
 /** Returns one Arc Card per Event, or an empty state when there are none. */
-export function EventList({ events, selectedId, onSelect }: EventListProps) {
-  // shortcut: no "Clear filters" action yet (R9), add it with the filters in roadmap step 4
+export function EventList({ events, selectedId, onSelect, onClearFilters }: EventListProps) {
   if (events.length === 0) {
+    // Nothing upcoming in the database: clearing filters wouldn't help.
+    if (!onClearFilters) {
+      return (
+        <EmptyState
+          title="No upcoming events"
+          description="GrokBot hasn't found any upcoming events yet. Check back soon."
+        />
+      );
+    }
+
+    // There are upcoming Events, but the filters hide them all (R9).
     return (
       <EmptyState
-        title="No upcoming events"
-        description="GrokBot hasn't found any upcoming events yet. Check back soon."
+        title="No events match"
+        description="Try a different search, Category or date."
+        action={<Button size="sm" variant="secondary" onClick={onClearFilters}>Clear filters</Button>}
       />
     );
   }
@@ -107,9 +120,4 @@ function EventCard({ event, selected, onSelect }: { event: Event; selected: bool
       </Card>
     </li>
   );
-}
-
-/** Returns a Category as a display label: "holiday" -> "Holiday". */
-function categoryLabel(category: Event["category"]): string {
-  return category[0].toUpperCase() + category.slice(1);
 }

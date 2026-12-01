@@ -1,15 +1,18 @@
 "use client";
 
 /**
- * The Explorer: Event list on the left, map on the right (REQUIREMENTS.md R4).
+ * The Explorer: filters and Event list on the left, map on the right (REQUIREMENTS.md R4).
  *
- * It holds the selection: the one Event picked in either panel. Clicking a card
- * flies the map to its pin (R12); clicking a pin scrolls the list to its card (R13).
- * Roadmap step 4 adds the filters.
+ * It holds two pieces of state:
+ *   filters   -- filterEvents() turns (events, filters) into `visible`, which both panels show (R14–R18).
+ *   selection -- the one Event picked in either panel. Clicking a card flies the map
+ *                to its pin (R12); clicking a pin scrolls the list to its card (R13).
  */
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { Event } from "@/lib/events";
+import { filterEvents, NO_FILTERS, type EventFilters } from "@/lib/filter-events";
+import { EventFilterBar } from "./event-filters";
 import { EventList } from "./event-list";
 import type { Selection } from "./event-map";
 
@@ -18,7 +21,10 @@ const EventMap = dynamic(() => import("./event-map").then((module) => module.Eve
 
 /** Returns the full-screen two-panel layout for the given upcoming Events. */
 export function Explorer({ events }: { events: Event[] }) {
+  const [filters, setFilters] = useState<EventFilters>(NO_FILTERS);
   const [selection, setSelection] = useState<Selection>(null);
+
+  const visible = filterEvents(events, filters);
   const selectedId = selection?.id ?? null;
 
   const selectFromList = (id: string) => setSelection({ id, from: "list" });
@@ -26,6 +32,8 @@ export function Explorer({ events }: { events: Event[] }) {
   // A popup closing clears the selection only if it is still that Event's;
   // opening another pin's popup closes the old one after the new Event is already selected.
   const deselect = (id: string) => setSelection((current) => (current?.id === id ? null : current));
+  // With nothing upcoming at all, no filter is hiding anything, so the list offers no "Clear filters".
+  const clearFilters = events.length > 0 ? () => setFilters(NO_FILTERS) : null;
 
   return (
     <div className="flex h-dvh">
@@ -33,21 +41,25 @@ export function Explorer({ events }: { events: Event[] }) {
         className="flex w-[400px] shrink-0 flex-col border-r"
         style={{ borderColor: "var(--border)", background: "var(--background)" }}
       >
-        <header className="px-5 pt-5 pb-3">
-          <h1 className="text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
-            Toronto Events
-          </h1>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            {events.length} events
-          </p>
+        <header className="flex flex-col gap-3 px-5 pt-5 pb-3">
+          <div className="flex items-baseline justify-between">
+            <h1 className="text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
+              Toronto Events
+            </h1>
+            {/* The count of matching Events (R18); polite so screen readers hear it change. */}
+            <p className="text-sm" style={{ color: "var(--text-muted)" }} aria-live="polite">
+              {visible.length} {visible.length === 1 ? "event" : "events"}
+            </p>
+          </div>
+          <EventFilterBar filters={filters} onChange={setFilters} />
         </header>
         <div className="flex-1 overflow-y-auto px-5 pb-5">
-          <EventList events={events} selectedId={selectedId} onSelect={selectFromList} />
+          <EventList events={visible} selectedId={selectedId} onSelect={selectFromList} onClearFilters={clearFilters} />
         </div>
       </aside>
 
       <main className="flex-1" aria-label="Map">
-        <EventMap events={events} selection={selection} onSelect={selectFromMap} onDeselect={deselect} />
+        <EventMap events={visible} selection={selection} onSelect={selectFromMap} onDeselect={deselect} />
       </main>
     </div>
   );
