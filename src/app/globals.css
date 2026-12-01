@@ -18,8 +18,10 @@ body {
 .event-pin {
   stroke: var(--background);
   stroke-width: 2;
-  fill: var(--accent);
-  fill-opacity: 0.9;
+  /* Golden orange: Arc's dark-theme amber fill (foundation.css, data-accent="amber" --control-on).
+     That token only exists under the amber accent, so the value is copied here. */
+  fill: #e8a52a;
+  fill-opacity: 1;
 }
 
 .leaflet-container {
