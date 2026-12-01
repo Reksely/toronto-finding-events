@@ -44,12 +44,15 @@ src/
     filter-events.ts           filterEvents(events, filters): pure, no React
     format-event.ts            Toronto-time date line + price line, shared by card and map popup
     distance.ts                Distance from Your location to a Venue (haversine), its "2.4 km" text, sortByDistance()
+    category-bots.ts           Category Bot drawings as SVG markup (outline maths, no artwork files)
     *.test.ts                  node:test files next to the code they test: `npm test`
   components/
     arc/                       Arc UI source (generated, do not hand-edit)
     explorer.tsx               client: holds filters, selectedId, Your location and the sort order, renders the four below
     event-filters.tsx          search field, category chips, date presets/range, free switch
     your-location.tsx          useYourLocation() (browser geolocation) + the "Use my location" control
+    app-header.tsx             top bar: wordmark, Category Bot toggles, GrokBot's "I found N events" bubble
+    category-bot.tsx           <CategoryBot> + its motion (category-bot.module.css); also the map pin markup
     event-list.tsx             Arc Cards (their parts reused by the map popup), scroll-into-view, empty state
     event-map.tsx              Leaflet map with pins and the "you are here" dot; loaded with next/dynamic, ssr: false
 ```

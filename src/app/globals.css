@@ -12,16 +12,9 @@ body {
 }
 
 /*
- * Leaflet styles itself with fixed colours; these rules re-skin the map's pins
- * and popups with Arc's dark tokens. CSS beats the SVG attributes Leaflet sets.
+ * Leaflet styles itself with fixed colours; these rules re-skin the map and its
+ * popups with Arc's dark tokens. The pins are Category Bots (category-bot.module.css).
  */
-.event-pin {
-  stroke: var(--background);
-  stroke-width: 2;
-  fill: var(--accent);
-  fill-opacity: 0.9;
-}
-
 .leaflet-container {
   background: var(--surface-muted);
   font-family: var(--font-body);

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The Explorer: filters and Event list on the left, map on the right (REQUIREMENTS.md R4).
+ * The Explorer: the header on top (R24, R25), filters and Event list on the left, map on the right (REQUIREMENTS.md R4).
  *
  * It holds four pieces of state:
  *   filters   -- filterEvents() turns (events, filters) into `visible`, which both panels show (R14–R18).
@@ -13,12 +13,12 @@
  *                is known (R22). Picking Nearest asks for Your location if it isn't known yet.
  */
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useRef, useState } from "react";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { sortByDistance } from "@/lib/distance";
-import type { Event } from "@/lib/events";
+import type { Category, Event } from "@/lib/events";
 import { filterEvents, NO_FILTERS, type EventFilters } from "@/lib/filter-events";
+import { AppHeader } from "./app-header";
 import { EventFilterBar } from "./event-filters";
 import { EventList } from "./event-list";
 import type { Selection } from "./event-map";
@@ -61,6 +61,13 @@ export function Explorer({ events }: { events: Event[] }) {
     const stillVisible = filterEvents(events, next).some((event) => event.id === selection?.id);
     if (!stillVisible) setSelection(null);
   };
+  /** Adds or removes one Category, as a header bot or a Category chip does (R15, R24). */
+  const toggleCategory = (category: Category) => {
+    const categories = filters.categories.includes(category)
+      ? filters.categories.filter((picked) => picked !== category)
+      : [...filters.categories, category];
+    changeFilters({ ...filters, categories });
+  };
   // With nothing upcoming at all, no filter is hiding anything, so the list offers no "Clear filters".
   const clearFilters = events.length > 0 ? () => changeFilters(NO_FILTERS) : null;
   /** Changes the list's order; Nearest asks for Your location first if there is no reading yet. */
@@ -70,63 +77,65 @@ export function Explorer({ events }: { events: Event[] }) {
   };
 
   return (
-    <div className="flex h-dvh">
-      <aside
-        ref={sidebarRef}
-        className="flex w-[400px] shrink-0 flex-col border-r"
-        style={{ borderColor: "var(--border)", background: "var(--background)" }}
-      >
-        <header className="flex flex-col gap-3 px-5 pt-5 pb-3">
-          <div className="flex items-center justify-between">
-            <h1 className="flex items-center gap-2.5 text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
-              <Image src="/logo.png" alt="" width={32} height={32} priority />
-              Toronto Events
-            </h1>
-            {/* The count of matching Events (R18); polite so screen readers hear it change. */}
-            <p className="text-sm" style={{ color: "var(--text-muted)" }} aria-live="polite">
-              {visible.length} {visible.length === 1 ? "event" : "events"}
-            </p>
-          </div>
-          <LocationControl location={location} onLocate={location.locate} />
-          <EventFilterBar filters={filters} onChange={changeFilters} boundary={() => sidebarRef.current} />
-        </header>
-        <div className="flex-1 overflow-y-auto px-5 pb-5">
-          {visible.length > 0 && (
-            // Sticky, so the order stays in reach while scrolling the list.
-            <div
-              className="sticky top-0 z-10 flex items-center justify-between py-3"
-              style={{ background: "var(--background)" }}
-            >
-              <span className="text-sm" style={{ color: "var(--text-muted)" }}>
-                Sort
-              </span>
-              <SegmentedControl
-                label="Sort events"
-                options={SORT_ORDERS}
-                value={shownOrder}
-                onValueChange={(next) => changeOrder(next as SortOrder)}
-              />
+    <div className="flex h-dvh flex-col">
+      <AppHeader events={events} categories={filters.categories} onToggleCategory={toggleCategory} />
+      <div className="flex min-h-0 flex-1">
+        <aside
+          ref={sidebarRef}
+          className="flex w-[400px] shrink-0 flex-col border-r"
+          style={{ borderColor: "var(--border)", background: "var(--background)" }}
+        >
+          <header className="flex flex-col gap-3 px-5 pt-5 pb-3">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
+                Upcoming
+              </h2>
+              {/* The count of matching Events (R18); polite so screen readers hear it change. */}
+              <p className="text-sm" style={{ color: "var(--text-muted)" }} aria-live="polite">
+                {visible.length} {visible.length === 1 ? "event" : "events"}
+              </p>
             </div>
-          )}
-          <EventList
-            events={listed}
-            you={you}
-            selectedId={selectedId}
-            onSelect={selectFromList}
-            onClearFilters={clearFilters}
-          />
-        </div>
-      </aside>
+            <LocationControl location={location} onLocate={location.locate} />
+            <EventFilterBar filters={filters} onChange={changeFilters} boundary={() => sidebarRef.current} />
+          </header>
+          <div className="flex-1 overflow-y-auto px-5 pb-5">
+            {visible.length > 0 && (
+              // Sticky, so the order stays in reach while scrolling the list.
+              <div
+                className="sticky top-0 z-10 flex items-center justify-between py-3"
+                style={{ background: "var(--background)" }}
+              >
+                <span className="text-sm" style={{ color: "var(--text-muted)" }}>
+                  Sort
+                </span>
+                <SegmentedControl
+                  label="Sort events"
+                  options={SORT_ORDERS}
+                  value={shownOrder}
+                  onValueChange={(next) => changeOrder(next as SortOrder)}
+                />
+              </div>
+            )}
+            <EventList
+              events={listed}
+              you={you}
+              selectedId={selectedId}
+              onSelect={selectFromList}
+              onClearFilters={clearFilters}
+            />
+          </div>
+        </aside>
 
-      <main className="flex-1" aria-label="Map">
-        <EventMap
-          events={visible}
-          yourFix={location.fix}
-          selection={selection}
-          onSelect={selectFromMap}
-          onDeselect={deselect}
-        />
-      </main>
+        <main className="flex-1" aria-label="Map">
+          <EventMap
+            events={visible}
+            yourFix={location.fix}
+            selection={selection}
+            onSelect={selectFromMap}
+            onDeselect={deselect}
+          />
+        </main>
+      </div>
     </div>
   );
 }

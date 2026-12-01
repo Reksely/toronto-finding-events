@@ -3,7 +3,8 @@
 /**
  * The right-panel Leaflet map (REQUIREMENTS.md R10–R13).
  *
- *   Pins       -- one per Event with coordinates (R11); Events without lat/lng stay in the list only.
+ *   Pins       -- one Category Bot per Event with coordinates (R11, R23); Events without lat/lng stay
+ *                 in the list only. The selected Event's bot grows and hops.
  *   Pin click  -- selects the Event from the map, so the list scrolls to and highlights its card (R13).
  *                 The map itself stays put: the reader is already looking at that pin.
  *   Card click -- selects the Event from the list, so the map flies to its pin and opens its popup (R12).
@@ -13,12 +14,13 @@
  * Leaflet touches `window`, so the Explorer loads this file with next/dynamic and ssr: false.
  */
 import "leaflet/dist/leaflet.css";
-import { divIcon, type CircleMarker as LeafletCircleMarker } from "leaflet";
+import { divIcon, type DivIcon, type Marker as LeafletMarker } from "leaflet";
 import { useEffect, useRef, type RefObject } from "react";
-import { Circle, CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import { Card } from "@/components/arc/card/card";
 import { distanceKm, type LatLng } from "@/lib/distance";
 import type { Event } from "@/lib/events";
+import { BOT_HOST_CLASS, BOT_PIN_CLASS, categoryBotHtml } from "./category-bot";
 import { EventActions, EventFacts, eventImage } from "./event-list";
 import type { LocationFix } from "./your-location";
 
@@ -31,6 +33,9 @@ const YOU_ZOOM = 14;
 const TORONTO_AREA_KM = 60;
 /** A reading rougher than this would draw a ring over half the city, so it gets no accuracy ring. */
 const MAX_ACCURACY_RING_KM = 5;
+/** A pin bot's size in px, and the selected one's. */
+const PIN_SIZE = 34;
+const SELECTED_PIN_SIZE = 46;
 /** The popup Card's width in px: about the list's card width, so the two read as the same Card. */
 const POPUP_WIDTH = 288;
 
@@ -59,7 +64,7 @@ type EventMapProps = {
 /** Returns a full-size map of Toronto with one pin and popup per Event that has coordinates. */
 export function EventMap({ events, yourFix, selection, onSelect, onDeselect }: EventMapProps) {
   // Each pin's Leaflet layer by Event id, so a card click can open that pin's popup.
-  const pinsById = useRef(new Map<string, LeafletCircleMarker>());
+  const pinsById = useRef(new Map<string, LeafletMarker>());
   const you = yourFix?.position ?? null;
 
   return (
@@ -70,11 +75,12 @@ export function EventMap({ events, yourFix, selection, onSelect, onDeselect }: E
         if (event.lat === null || event.lng === null) return null;
 
         return (
-          <CircleMarker
+          <Marker
             key={event.id}
-            center={[event.lat, event.lng]}
-            radius={8}
-            className="event-pin"
+            position={[event.lat, event.lng]}
+            icon={botPin(event, event.id === selection?.id)}
+            zIndexOffset={event.id === selection?.id ? 1000 : 0}
+            title={event.title}
             ref={(pin) => {
               if (pin) pinsById.current.set(event.id, pin);
               else pinsById.current.delete(event.id);
@@ -87,13 +93,38 @@ export function EventMap({ events, yourFix, selection, onSelect, onDeselect }: E
             <Popup className="event-popup" minWidth={POPUP_WIDTH} maxWidth={POPUP_WIDTH}>
               <EventPopup event={event} you={you} />
             </Popup>
-          </CircleMarker>
+          </Marker>
         );
       })}
       {yourFix && <YouAreHere fix={yourFix} />}
       <FlyToSelected selection={selection} pinsById={pinsById} />
     </MapContainer>
   );
+}
+
+/**
+ * Each pin icon, by Event id and whether it is selected. Reusing one icon object keeps
+ * Leaflet from rebuilding the pin, and replaying its pop-in, every time the map re-renders.
+ */
+const pinIcons = new Map<string, DivIcon>();
+
+/** Returns the Event's Category Bot as a pin: bigger, on top and hopping while selected. */
+function botPin(event: Event, selected: boolean): DivIcon {
+  const key = `${event.id}:${event.category}:${selected}`;
+  let icon = pinIcons.get(key);
+  if (!icon) {
+    const size = selected ? SELECTED_PIN_SIZE : PIN_SIZE;
+    icon = divIcon({
+      // No class: Leaflet's default one draws a white box behind the bot.
+      className: "",
+      html: `<span class="${BOT_PIN_CLASS} ${BOT_HOST_CLASS}" data-selected="${selected}">${categoryBotHtml(event.category, event.id)}</span>`,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+      popupAnchor: [0, -size / 2],
+    });
+    pinIcons.set(key, icon);
+  }
+  return icon;
 }
 
 /**
@@ -156,7 +187,7 @@ function FlyToSelected({
   pinsById,
 }: {
   selection: Selection;
-  pinsById: RefObject<Map<string, LeafletCircleMarker>>;
+  pinsById: RefObject<Map<string, LeafletMarker>>;
 }) {
   const map = useMap();
 

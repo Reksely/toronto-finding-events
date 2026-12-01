@@ -63,3 +63,11 @@ The page only asks for the location when the viewer presses "Use my location", b
 The locating status uses Arc Pro's Morph loader (`@uiarc-pro/morph-loader`, see D8), which morphs from a spinner into a check or a cross in the same spot. It is the first Pro component in the app, and it sits beside the button, not inside it, because the Button crossfades its whole label when the label changes, which would cut the morph off.
 
 Nearest first (R22) sorts in the browser like the filters (D4), and lives in `sortByDistance()` rather than `filterEvents()` because it orders Events instead of hiding them. Arc's Segmented control has no disabled segment, so Nearest is always available: picking it without a location asks for one instead of being greyed out.
+
+## D14: Category Bots are our own drawings, in the Grok Bot style
+
+For the hackathon the app borrows the feel of the Grok Bot site (grok.com/product/bot): soft coloured characters with two eye dashes, a "Thinking" beat before a message lands, and a big tracked wordmark. The characters are **not** copied from that site. Its bot shapes and motion are xAI's artwork, so `src/lib/category-bots.ts` draws each one from a few lines of maths (a circle, a squircle, lobed outlines, a bean) and colours it with Arc's tone tokens. If xAI's brand kit becomes available to us, swap the drawings there; nothing else changes.
+
+The bots are custom SVG, not Arc components, because Arc has no characters. Everything around them (the header bubble, the toggle states) still takes its colours, radii and fonts from Arc tokens, and the motion lives in CSS modules beside the components, with a `prefers-reduced-motion` fallback.
+
+Map pins are Leaflet divIcons holding the same SVG markup. Each icon is cached by Event id and selection state, because a new icon object would make Leaflet rebuild the pin and replay its pop-in on every render.

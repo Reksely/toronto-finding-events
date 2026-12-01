@@ -1,0 +1,183 @@
+/*
+ * Category Bot motion (DECISIONS.md D14). Every bot:
+ *   pops in when it mounts, breathes, blinks and glances around on its own clock
+ *   (--bot-delay keeps a list of bots out of step), wiggles under the pointer, and
+ *   hops with happy "^ ^" eyes while its Event or Category is selected.
+ * A parent with .host and data-selected="true" (a card, a pin, a header toggle) drives the last two.
+ */
+.bot {
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+  animation: pop var(--duration-spring) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: breathe 3.4s ease-in-out infinite;
+  animation-delay: var(--bot-delay, 0s);
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glance 7s ease-in-out infinite;
+  animation-delay: var(--bot-delay, 0s);
+}
+
+.open {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.8s linear infinite;
+  animation-delay: var(--bot-delay, 0s);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.happy {
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.bot:hover .body,
+.host:hover .body {
+  animation: wiggle 0.7s var(--ease-standard) both;
+}
+
+.host[data-selected="true"] .body {
+  animation: hop 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.host[data-selected="true"] .open {
+  opacity: 0;
+}
+
+.host[data-selected="true"] .happy {
+  opacity: 1;
+}
+
+/* Nothing to show: the bot naps with its eyes shut. */
+.sleepy .open {
+  animation: none;
+  transform: scaleY(0.18);
+}
+
+.sleepy .body {
+  animation-duration: 5s;
+}
+
+/* A map pin: a bot with a shadow so it stands off the tiles. */
+.pin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 4px color-mix(in oklab, var(--background) 80%, transparent));
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) translateY(30%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.04, 0.95);
+  }
+}
+
+@keyframes blink {
+  0%,
+  44%,
+  48%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  46%,
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes glance {
+  0%,
+  18%,
+  100% {
+    transform: translate(0, 0);
+  }
+  24%,
+  40% {
+    transform: translate(-7%, 2%);
+  }
+  48%,
+  64% {
+    transform: translate(8%, -3%);
+  }
+  72% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes wiggle {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+  50% {
+    transform: rotate(10deg) scale(1.08);
+  }
+  75% {
+    transform: rotate(-5deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  15% {
+    transform: translateY(0) scale(0.96, 1.06);
+  }
+  45% {
+    transform: translateY(-18%) scale(1, 1);
+  }
+  75% {
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot,
+  .body,
+  .eyes,
+  .open,
+  .bot:hover .body,
+  .host:hover .body,
+  .host[data-selected="true"] .body {
+    animation: none;
+  }
+}

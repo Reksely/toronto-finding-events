@@ -5,7 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { directionsUrl, formatEventDates } from "./format-event.ts";
+import { directionsUrl, formatAgo, formatEventDates } from "./format-event.ts";
 
 /** Returns `text` with every Unicode space (Intl uses thin and narrow ones) as a plain space. */
 function plainSpaces(text: string): string {
@@ -39,4 +39,13 @@ test("directions point Google Maps at the Venue name and address", () => {
     url,
     "https://www.google.com/maps/dir/?api=1&destination=Toronto%20Zoo%2C%202000%20Meadowvale%20Rd%2C%20Toronto%2C%20ON",
   );
+});
+
+test("formatAgo counts minutes, then hours, then days", () => {
+  const now = new Date("2026-12-01T12:00:00-05:00");
+  assert.equal(formatAgo("2026-12-01T11:59:30-05:00", now), "just now");
+  assert.equal(formatAgo("2026-12-01T12:05:00-05:00", now), "just now");
+  assert.equal(formatAgo("2026-12-01T11:48:00-05:00", now), "12 min ago");
+  assert.equal(formatAgo("2026-12-01T09:00:00-05:00", now), "3 h ago");
+  assert.equal(formatAgo("2026-11-29T11:00:00-05:00", now), "2 d ago");
 });

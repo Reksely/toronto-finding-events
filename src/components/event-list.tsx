@@ -7,6 +7,7 @@
  * Clicking a card selects its Event, which moves the map to its pin (R12).
  * The selected card is highlighted and scrolled into view, so a pin click finds it (R13).
  * Once the viewer shares Your location, each card shows its Distance (R20).
+ * Each card carries its Category Bot, which wiggles on hover and hops while the card is selected (R23).
  */
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
@@ -16,6 +17,7 @@ import type { Event } from "@/lib/events";
 import { eventDistanceKm, formatDistance, type LatLng } from "@/lib/distance";
 import { categoryLabel, directionsUrl, formatEventDates, formatPrice } from "@/lib/format-event";
 import { useEffect, useRef } from "react";
+import { BOT_HOST_CLASS, CategoryBot } from "./category-bot";
 
 type EventListProps = {
   events: Event[];
@@ -34,6 +36,7 @@ export function EventList({ events, you, selectedId, onSelect, onClearFilters }:
     if (!onClearFilters) {
       return (
         <EmptyState
+          icon={<CategoryBot category="grokbot" size={32} sleepy />}
           title="No upcoming events"
           description="GrokBot hasn't found any upcoming events yet. Check back soon."
         />
@@ -43,6 +46,7 @@ export function EventList({ events, you, selectedId, onSelect, onClearFilters }:
     // There are upcoming Events, but the filters hide them all (R9).
     return (
       <EmptyState
+        icon={<CategoryBot category="other" size={32} sleepy />}
         title="No events match"
         description="Try a different search, Category or date."
         action={<Button size="sm" variant="secondary" onClick={onClearFilters}>Clear filters</Button>}
@@ -88,7 +92,7 @@ function EventCard({
   }, [selected]);
 
   return (
-    <li ref={itemRef}>
+    <li ref={itemRef} className={BOT_HOST_CLASS} data-selected={selected}>
       <Card
         title={event.title}
         media={eventImage(event)}
@@ -133,7 +137,10 @@ export function EventFacts({ event, you }: { event: Event; you: LatLng | null })
   const km = eventDistanceKm(event, you);
   return (
     <div className="mt-2 flex flex-col items-start gap-1 text-sm" style={{ color: "var(--text-secondary)" }}>
-      <Badge size="sm" pill>{categoryLabel(event.category)}</Badge>
+      <span className="flex items-center gap-2">
+        <CategoryBot category={event.category} size={26} seed={event.id} />
+        <Badge size="sm" pill>{categoryLabel(event.category)}</Badge>
+      </span>
       <span>{formatEventDates(event.starts_at, event.ends_at)}</span>
       <span>{formatPrice(event)}</span>
       {km !== null && <span>{formatDistance(km)} away</span>}

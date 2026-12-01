@@ -86,3 +86,17 @@ export function directionsUrl(event: Pick<Event, "venue_name" | "address">): str
   const destination = `${event.venue_name}, ${event.address}`;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
 }
+
+/**
+ * Returns how long ago `iso` was, from `now`, as short text for the header:
+ * "just now" under a minute, then "12 min ago", "3 h ago", "2 d ago".
+ * A time in the future (clock skew) also reads "just now".
+ */
+export function formatAgo(iso: string, now: Date): string {
+  const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return `${Math.floor(hours / 24)} d ago`;
+}
