@@ -36,3 +36,17 @@ body {
 .leaflet-container .leaflet-popup-content a {
   color: var(--accent);
 }
+
+/*
+ * Arc's ChipGroup widens a chip by an 18px check slot when it is selected, which
+ * re-wraps the Category rows on every click. Unselected chips carry that 18px as
+ * side padding instead (12px + 9px each side), so chip widths never change
+ * (DECISIONS.md D12). html:root outranks Arc's density rule for .body.
+ */
+html:root .category-chips [data-selected="false"] {
+  padding-inline: 21px;
+}
+
+html:root[data-arc-density="comfortable"] .category-chips [data-selected="false"] {
+  padding-inline: 23px;
+}

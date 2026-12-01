@@ -48,6 +48,7 @@ export function EventFilterBar({ filters, onChange }: EventFiltersProps) {
       />
       <ChipGroup
         label="Category"
+        className="category-chips"
         options={CATEGORY_CHIPS}
         value={filters.categories}
         onValueChange={(picked) => update({ categories: picked as Category[] })}

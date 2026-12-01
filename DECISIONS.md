@@ -26,6 +26,8 @@ A holiday market open daily for six weeks is one Event (`starts_at` to `ends_at`
 
 Google Maps needs an API key with billing turned on, which is setup we don't have time for in a 60-minute build. Leaflet with free CARTO Dark Matter tiles gives pan, zoom, pins and popups with no key, and its dark style matches the Arc dark theme. The "Google Maps style" in the brief refers to the list-beside-map layout, not to Google's map tiles.
 
+Update (Nov 2026): CARTO Basemaps now require a key and serve watermark tiles without one. The key is free with no billing (up to 5M requests a month non-commercial, 1M commercial), so the decision stands. It goes in `NEXT_PUBLIC_CARTO_KEY`.
+
 ## D7: Arc UI for the visible UI, Tailwind only for layout
 
 The brief asks for Arc UI Pro and its colour scheme. Arc components are styled with CSS variables and CSS modules (`--background`, `--surface`, `--accent`, …), and they're copied into `src/components/arc/` by the shadcn CLI. Tailwind was already installed, so we keep it, but only for the page structure. Any colour, radius or font comes from Arc's variables, so the look stays consistent.
