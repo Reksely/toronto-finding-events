@@ -28,7 +28,7 @@ Google Maps needs an API key with billing turned on, which is setup we don't hav
 
 Update (Nov 2026): CARTO Basemaps now require a key and serve watermark tiles without one. The key is free with no billing (up to 5M requests a month non-commercial, 1M commercial), so the decision stands. It goes in `NEXT_PUBLIC_CARTO_KEY`.
 
-Update (Nov 2026): The map uses CARTO Voyager instead of Dark Matter. On the all-black tiles streets were hard to make out; Voyager shows coloured roads, parks, water and street names under the same key. Pins are now dark with a light ring (`.event-pin` in `globals.css`) so they stand out on the light tiles. The sidebar stays dark (D9).
+Update (Nov 2026): On plain Dark Matter the streets were hard to make out. Voyager (light, coloured) read well but clashed with the dark sidebar, and inverting it turned the roads dark. The map stays on Dark Matter with a CSS filter on `.leaflet-tile-pane` in `globals.css` (`saturate(0) brightness(1.7) contrast(1.1)`): streets, buildings and labels become readable and the blue tint goes, so the map matches Arc's neutral grey. Pins keep the light fill with a dark ring.
 
 ## D7: Arc UI for the visible UI, Tailwind only for layout
 

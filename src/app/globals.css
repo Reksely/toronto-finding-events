@@ -16,15 +16,20 @@ body {
  * and popups with Arc's dark tokens. CSS beats the SVG attributes Leaflet sets.
  */
 .event-pin {
-  stroke: var(--accent);
+  stroke: var(--background);
   stroke-width: 2;
-  fill: var(--background);
+  fill: var(--accent);
   fill-opacity: 0.9;
 }
 
 .leaflet-container {
   background: var(--surface-muted);
   font-family: var(--font-body);
+}
+
+/* Dark Matter's streets are too dim to read; brighten them and drop its blue tint so the map is Arc's neutral grey. */
+.leaflet-tile-pane {
+  filter: saturate(0) brightness(1.7) contrast(1.1);
 }
 
 /*
