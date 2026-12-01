@@ -9,7 +9,7 @@
  *                to its pin (R12); clicking a pin scrolls the list to its card (R13).
  */
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Event } from "@/lib/events";
 import { filterEvents, NO_FILTERS, type EventFilters } from "@/lib/filter-events";
 import { EventFilterBar } from "./event-filters";
@@ -23,6 +23,7 @@ const EventMap = dynamic(() => import("./event-map").then((module) => module.Eve
 export function Explorer({ events }: { events: Event[] }) {
   const [filters, setFilters] = useState<EventFilters>(NO_FILTERS);
   const [selection, setSelection] = useState<Selection>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
 
   const visible = filterEvents(events, filters);
   const selectedId = selection?.id ?? null;
@@ -44,6 +45,7 @@ export function Explorer({ events }: { events: Event[] }) {
   return (
     <div className="flex h-dvh">
       <aside
+        ref={sidebarRef}
         className="flex w-[400px] shrink-0 flex-col border-r"
         style={{ borderColor: "var(--border)", background: "var(--background)" }}
       >
@@ -57,7 +59,7 @@ export function Explorer({ events }: { events: Event[] }) {
               {visible.length} {visible.length === 1 ? "event" : "events"}
             </p>
           </div>
-          <EventFilterBar filters={filters} onChange={changeFilters} />
+          <EventFilterBar filters={filters} onChange={changeFilters} boundary={() => sidebarRef.current} />
         </header>
         <div className="flex-1 overflow-y-auto px-5 pb-5">
           <EventList events={visible} selectedId={selectedId} onSelect={selectFromList} onClearFilters={clearFilters} />

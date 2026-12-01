@@ -28,10 +28,12 @@ const DATE_PRESETS: { value: DatePreset; label: string }[] = [
 type EventFiltersProps = {
   filters: EventFilters;
   onChange: (filters: EventFilters) => void;
+  /** The sidebar; the custom-range panel stays inside it instead of spilling under the map. */
+  boundary: () => HTMLElement | null;
 };
 
 /** Returns the stacked filter controls; every change calls onChange with the whole new filter set. */
-export function EventFilterBar({ filters, onChange }: EventFiltersProps) {
+export function EventFilterBar({ filters, onChange, boundary }: EventFiltersProps) {
   const update = (changes: Partial<EventFilters>) => onChange({ ...filters, ...changes });
 
   // A custom range leaves no preset segment highlighted, and the picker shows the range.
@@ -64,6 +66,8 @@ export function EventFilterBar({ filters, onChange }: EventFiltersProps) {
         label="Custom dates"
         placeholder="Custom dates"
         presets={[]}
+        months={1}
+        boundary={boundary}
         value={customRange}
         onChange={(range) => update({ date: toDayRange(range) })}
       />

@@ -44,6 +44,10 @@ A single theme halves the styling work and matches the dark map tiles. A light t
 
 The scaffold's `next.config.ts` ran `@tailwindcss/turbopack` over every `*.css` file and renamed the output `as: "*.css"`. For Arc's CSS modules, that rename turned `card.module.css` into plain CSS, which left every Arc component with `class=""` and no styles. The rule now has a `condition` that excludes `.module.css`. Tailwind still processes `globals.css`, and Arc's modules go through Next's own CSS-module pipeline.
 
+## D11: The custom date range opens as one month inside the sidebar
+
+The date presets already sit in the Segmented control above it, so the Date range picker gets `presets={[]}`, `months={1}` and the sidebar as its `boundary`. Without a boundary it measured the whole window, chose the two-month layout with a preset rail (about 700px wide), and spilled out of the 400px sidebar under the map. The generated Arc picker was changed in one place: it skips the preset rail when `presets` is empty, so no blank column or divider is left behind. Keep that guard if the component is regenerated.
+
 ## D12: Category chips keep a fixed width
 
 Arc's ChipGroup makes a selected chip 18px wider to fit its check, then animates the neighbours to their new places. In the narrow sidebar that pushed chips onto other lines with every click. The Category group gets `className="category-chips"`, and a rule in `globals.css` gives unselected chips the same 18px as side padding, so selecting only swaps padding for the check and nothing re-wraps. The generated Arc component is unchanged; the rule relies on its `data-selected` attribute on the chip body.
