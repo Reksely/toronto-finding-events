@@ -1,21 +1,12 @@
 /**
- * Home page. Roadmap step 1: proves the read path by listing upcoming Event
- * titles. Step 2 replaces this list with the Explorer layout.
+ * Home page: loads every upcoming Event on the server and hands them to the
+ * Explorer, which filters and displays them in the browser (DECISIONS.md D4).
  */
+import { Explorer } from "@/components/explorer";
 import { getUpcomingEvents } from "@/lib/events";
 
-/** Returns the page: one line per upcoming Event title, soonest first. */
+/** Returns the Explorer filled with all upcoming Events. */
 export default async function Home() {
   const events = await getUpcomingEvents();
-
-  return (
-    <main className="p-8">
-      <h1>{events.length} upcoming events</h1>
-      <ul>
-        {events.map((event) => (
-          <li key={event.id}>{event.title}</li>
-        ))}
-      </ul>
-    </main>
-  );
+  return <Explorer events={events} />;
 }

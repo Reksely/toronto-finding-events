@@ -42,6 +42,8 @@ src/
   lib/
     events.ts                  Event type + getUpcomingEvents() (the only Supabase call)
     filter-events.ts           filterEvents(events, filters): pure, no React
+    format-event.ts            Toronto-time date line + price line, shared by card and map popup
+    *.test.ts                  node:test files next to the code they test: `npm test`
   components/
     arc/                       Arc UI source (generated, do not hand-edit)
     explorer.tsx               client: holds filters + selectedId, renders the three below

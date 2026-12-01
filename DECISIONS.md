@@ -37,3 +37,7 @@ Arc's docs say Pro components unlock by signing in to Arc's MCP server (`https:/
 ## D9: Dark theme only
 
 A single theme halves the styling work and matches the dark map tiles. A light theme is on the Later list in the roadmap.
+
+## D10: The Tailwind loader skips `*.module.css`
+
+The scaffold's `next.config.ts` ran `@tailwindcss/turbopack` over every `*.css` file and renamed the output `as: "*.css"`. For Arc's CSS modules, that rename turned `card.module.css` into plain CSS, which left every Arc component with `class=""` and no styles. The rule now has a `condition` that excludes `.module.css`. Tailwind still processes `globals.css`, and Arc's modules go through Next's own CSS-module pipeline.
