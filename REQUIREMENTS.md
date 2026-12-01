@@ -19,7 +19,7 @@ Terms are defined in `GLOSSARY.md`. Field names are defined in `DATA_MODEL.md`.
 
 - **R6** Each card shows the title, Category badge, date range (Toronto time), a price line ("Free" or `price_text`) and the image if there is one.
 - **R7** Each card has a **"Directions"** button that opens Google Maps directions to the Venue in a new tab, followed by a **"Sign up / Details"** button that opens the Sign-up URL in a new tab.
-- **R8** The list is sorted by `starts_at`, soonest first.
+- **R8** The list is sorted by `starts_at`, soonest first, unless the viewer picks Nearest (R22).
 - **R9** When no Event matches the filters, the list shows an empty state with a "Clear filters" action.
 
 ### Map
@@ -44,6 +44,7 @@ All filters apply to the list and the map at the same time. They combine with AN
 - **R19** A **"Use my location"** button asks the browser for Your location. The page never asks on its own; it only reads the location on load if the viewer already allowed this site. A status beside the button shows it locating, then a check ("Distances from you") or a cross with the reason (blocked, not found, not supported).
 - **R20** Once Your location is known, every card and map popup shows the Distance to its Venue, for example "2.4 km away". Events without coordinates show no Distance.
 - **R21** The map shows Your location as a pulsing dot with a faint accuracy ring, and flies there on each new reading when you are within about 60 km of Toronto.
+- **R22** A **Sort** control above the list switches between **Soonest** (R8) and **Nearest**. Nearest orders the list by Distance, with Events that have no coordinates last. Picking Nearest before Your location is known asks for it. If the browser gives no location, the control goes back to Soonest.
 
 ## Not required now (see `ROADMAP.md`)
 

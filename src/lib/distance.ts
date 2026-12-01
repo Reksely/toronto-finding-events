@@ -33,6 +33,21 @@ export function eventDistanceKm(event: Pick<Event, "lat" | "lng">, from: LatLng 
 }
 
 /**
+ * Returns a new array of the Events nearest first (REQUIREMENTS.md R22). Events GrokBot
+ * found no coordinates for go last, and Events at the same Distance keep their order, so
+ * both stay soonest first (R8). The input array is left as it was.
+ */
+export function sortByDistance<T extends Pick<Event, "lat" | "lng">>(events: T[], from: LatLng): T[] {
+  return events
+    .map((event) => ({ event, km: eventDistanceKm(event, from) }))
+    .sort((first, second) => {
+      if (first.km === null || second.km === null) return Number(first.km === null) - Number(second.km === null);
+      return first.km - second.km;
+    })
+    .map(({ event }) => event);
+}
+
+/**
  * Returns a distance as card text, rounded to what is useful on foot or by transit:
  *   under 1 km -> "350 m" (nearest 50 m, never below "50 m")
  *   under 10 km -> "2.4 km"

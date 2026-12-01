@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { distanceKm, eventDistanceKm, formatDistance } from "./distance.ts";
+import { distanceKm, eventDistanceKm, formatDistance, sortByDistance } from "./distance.ts";
 
 const UNION_STATION = { lat: 43.6453, lng: -79.3806 };
 const DISTILLERY_DISTRICT = { lat: 43.6503, lng: -79.3596 };
@@ -41,4 +41,26 @@ test("distances from 1 km show one decimal, and from 10 km whole km", () => {
   assert.equal(formatDistance(2.44), "2.4 km");
   assert.equal(formatDistance(9.97), "10 km");
   assert.equal(formatDistance(23.6), "24 km");
+});
+
+test("Nearest first puts the closest Venue first", () => {
+  const zoo = { title: "Zoo", ...TORONTO_ZOO };
+  const distillery = { title: "Distillery", ...DISTILLERY_DISTRICT };
+  const station = { title: "Station", ...UNION_STATION };
+  const sorted = sortByDistance([zoo, distillery, station], UNION_STATION);
+  assert.deepEqual(sorted.map((event) => event.title), ["Station", "Distillery", "Zoo"]);
+});
+
+test("Nearest first puts Events without coordinates last, still in their original order", () => {
+  const noPinA = { title: "No pin A", lat: null, lng: null };
+  const noPinB = { title: "No pin B", lat: null, lng: null };
+  const zoo = { title: "Zoo", ...TORONTO_ZOO };
+  const sorted = sortByDistance([noPinA, zoo, noPinB], UNION_STATION);
+  assert.deepEqual(sorted.map((event) => event.title), ["Zoo", "No pin A", "No pin B"]);
+});
+
+test("Nearest first leaves the input array as it was", () => {
+  const events = [{ title: "Zoo", ...TORONTO_ZOO }, { title: "Station", ...UNION_STATION }];
+  sortByDistance(events, UNION_STATION);
+  assert.deepEqual(events.map((event) => event.title), ["Zoo", "Station"]);
 });

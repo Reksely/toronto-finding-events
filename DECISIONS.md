@@ -61,3 +61,5 @@ Your location comes from the browser's Geolocation API, and the Distance to each
 The page only asks for the location when the viewer presses "Use my location", because browsers mark sites that prompt on load and people tend to say no to a prompt they didn't ask for. If the site was already allowed (Permissions API), it reads the location on load without a prompt.
 
 The locating status uses Arc Pro's Morph loader (`@uiarc-pro/morph-loader`, see D8), which morphs from a spinner into a check or a cross in the same spot. It is the first Pro component in the app, and it sits beside the button, not inside it, because the Button crossfades its whole label when the label changes, which would cut the morph off.
+
+Nearest first (R22) sorts in the browser like the filters (D4), and lives in `sortByDistance()` rather than `filterEvents()` because it orders Events instead of hiding them. Arc's Segmented control has no disabled segment, so Nearest is always available: picking it without a location asks for one instead of being greyed out.
