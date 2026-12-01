@@ -53,3 +53,11 @@ The date presets already sit in the Segmented control above it, so the Date rang
 ## D12: Category chips keep a fixed width
 
 Arc's ChipGroup makes a selected chip 18px wider to fit its check, then animates the neighbours to their new places. In the narrow sidebar that pushed chips onto other lines with every click. The Category group gets `className="category-chips"`, and a rule in `globals.css` gives unselected chips the same 18px as side padding, so selecting only swaps padding for the check and nothing re-wraps. The generated Arc component is unchanged; the rule relies on its `data-selected` attribute on the chip body.
+
+## D13: Distance is a straight line, worked out in the browser
+
+Your location comes from the browser's Geolocation API, and the Distance to each Venue is the haversine distance from GrokBot's `lat`/`lng` (`src/lib/distance.ts`). A walking or transit time would need a routing API with a key and a request per Event, and would send the viewer's position to a third party. A straight line needs neither, and in a dense city it ranks Events in about the same order. The position stays in React state: it is never stored, never sent to Supabase, and the app still makes exactly one database call.
+
+The page only asks for the location when the viewer presses "Use my location", because browsers mark sites that prompt on load and people tend to say no to a prompt they didn't ask for. If the site was already allowed (Permissions API), it reads the location on load without a prompt.
+
+The locating status uses Arc Pro's Morph loader (`@uiarc-pro/morph-loader`, see D8), which morphs from a spinner into a check or a cross in the same spot. It is the first Pro component in the app, and it sits beside the button, not inside it, because the Button crossfades its whole label when the label changes, which would cut the morph off.

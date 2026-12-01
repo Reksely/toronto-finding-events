@@ -83,6 +83,58 @@ body {
 }
 
 /*
+ * Your location (event-map.tsx YouAreHere): the familiar blue dot with a light ring,
+ * a slow pulse so it reads as live, and a faint ring for how accurate the reading is.
+ * Blue (--info) keeps it apart from the Event pins.
+ */
+.you-dot {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--foreground);
+  border-radius: var(--radius-pill);
+  background: var(--info);
+  box-shadow: var(--shadow-floating);
+}
+
+.you-dot::after {
+  position: absolute;
+  z-index: -1;
+  inset: -3px;
+  border-radius: inherit;
+  background: var(--info);
+  content: "";
+  animation: you-pulse 2s var(--ease-standard) infinite;
+}
+
+@keyframes you-pulse {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .you-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.you-accuracy {
+  stroke: var(--info);
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+  fill: var(--info);
+  fill-opacity: 0.12;
+}
+
+/*
  * Arc's ChipGroup widens a chip by an 18px check slot when it is selected, which
  * re-wraps the Category rows on every click. Unselected chips carry that 18px as
  * side padding instead (12px + 9px each side), so chip widths never change

@@ -6,17 +6,21 @@
  *
  * Clicking a card selects its Event, which moves the map to its pin (R12).
  * The selected card is highlighted and scrolled into view, so a pin click finds it (R13).
+ * Once the viewer shares Your location, each card shows its Distance (R20).
  */
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
 import { Card } from "@/components/arc/card/card";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import type { Event } from "@/lib/events";
+import { eventDistanceKm, formatDistance, type LatLng } from "@/lib/distance";
 import { categoryLabel, directionsUrl, formatEventDates, formatPrice } from "@/lib/format-event";
 import { useEffect, useRef } from "react";
 
 type EventListProps = {
   events: Event[];
+  /** Your location, or null until the viewer shares it. */
+  you: LatLng | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
   /** Resets every filter. Null when there is nothing upcoming at all, so no filter is hiding anything. */
@@ -24,7 +28,7 @@ type EventListProps = {
 };
 
 /** Returns one Arc Card per Event, or an empty state when there are none. */
-export function EventList({ events, selectedId, onSelect, onClearFilters }: EventListProps) {
+export function EventList({ events, you, selectedId, onSelect, onClearFilters }: EventListProps) {
   if (events.length === 0) {
     // Nothing upcoming in the database: clearing filters wouldn't help.
     if (!onClearFilters) {
@@ -52,6 +56,7 @@ export function EventList({ events, selectedId, onSelect, onClearFilters }: Even
         <EventCard
           key={event.id}
           event={event}
+          you={you}
           selected={event.id === selectedId}
           onSelect={() => onSelect(event.id)}
         />
@@ -64,7 +69,17 @@ export function EventList({ events, selectedId, onSelect, onClearFilters }: Even
  * Returns the list item for one Event: a card with image, title, Category, dates,
  * price, directions and sign-up buttons (R6, R7), highlighted while selected.
  */
-function EventCard({ event, selected, onSelect }: { event: Event; selected: boolean; onSelect: () => void }) {
+function EventCard({
+  event,
+  you,
+  selected,
+  onSelect,
+}: {
+  event: Event;
+  you: LatLng | null;
+  selected: boolean;
+  onSelect: () => void;
+}) {
   const itemRef = useRef<HTMLLIElement>(null);
 
   // A pin click selects this Event from the map side: bring its card into view (R13).
@@ -93,7 +108,7 @@ function EventCard({ event, selected, onSelect }: { event: Event; selected: bool
           }
         }}
       >
-        <EventFacts event={event} />
+        <EventFacts event={event} you={you} />
       </Card>
     </li>
   );
@@ -110,13 +125,18 @@ export function eventImage(event: Event) {
   return <img src={event.image_url} alt="" className="h-32 w-full object-cover" />;
 }
 
-/** Returns the Category badge, date line and price line under a Card's title. Shared with the map popup. */
-export function EventFacts({ event }: { event: Event }) {
+/**
+ * Returns the Category badge, date line, price line and, once Your location is known,
+ * the Distance to the Venue under a Card's title (R20). Shared with the map popup.
+ */
+export function EventFacts({ event, you }: { event: Event; you: LatLng | null }) {
+  const km = eventDistanceKm(event, you);
   return (
     <div className="mt-2 flex flex-col items-start gap-1 text-sm" style={{ color: "var(--text-secondary)" }}>
       <Badge size="sm" pill>{categoryLabel(event.category)}</Badge>
       <span>{formatEventDates(event.starts_at, event.ends_at)}</span>
       <span>{formatPrice(event)}</span>
+      {km !== null && <span>{formatDistance(km)} away</span>}
     </div>
   );
 }

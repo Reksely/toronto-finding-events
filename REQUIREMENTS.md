@@ -39,6 +39,12 @@ All filters apply to the list and the map at the same time. They combine with AN
 - **R17** **Free only** toggle.
 - **R18** A visible count of matching Events, for example "23 events".
 
+### Your location
+
+- **R19** A **"Use my location"** button asks the browser for Your location. The page never asks on its own; it only reads the location on load if the viewer already allowed this site. A status beside the button shows it locating, then a check ("Distances from you") or a cross with the reason (blocked, not found, not supported).
+- **R20** Once Your location is known, every card and map popup shows the Distance to its Venue, for example "2.4 km away". Events without coordinates show no Distance.
+- **R21** The map shows Your location as a pulsing dot with a faint accuracy ring, and flies there on each new reading when you are within about 60 km of Toronto.
+
 ## Not required now (see `ROADMAP.md`)
 
 Neighbourhood filter, "search this area" on the map, light theme, deployment to Vercel, saved Events, a mobile-specific layout.

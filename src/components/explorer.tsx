@@ -3,10 +3,12 @@
 /**
  * The Explorer: filters and Event list on the left, map on the right (REQUIREMENTS.md R4).
  *
- * It holds two pieces of state:
+ * It holds three pieces of state:
  *   filters   -- filterEvents() turns (events, filters) into `visible`, which both panels show (R14–R18).
  *   selection -- the one Event picked in either panel. Clicking a card flies the map
  *                to its pin (R12); clicking a pin scrolls the list to its card (R13).
+ *   location  -- Your location once the viewer shares it: both panels show Distances,
+ *                and the map shows where you are (R19–R21).
  */
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -16,6 +18,7 @@ import { filterEvents, NO_FILTERS, type EventFilters } from "@/lib/filter-events
 import { EventFilterBar } from "./event-filters";
 import { EventList } from "./event-list";
 import type { Selection } from "./event-map";
+import { LocationControl, useYourLocation } from "./your-location";
 
 // Leaflet needs `window`, so the map only renders in the browser.
 const EventMap = dynamic(() => import("./event-map").then((module) => module.EventMap), { ssr: false });
@@ -24,10 +27,12 @@ const EventMap = dynamic(() => import("./event-map").then((module) => module.Eve
 export function Explorer({ events }: { events: Event[] }) {
   const [filters, setFilters] = useState<EventFilters>(NO_FILTERS);
   const [selection, setSelection] = useState<Selection>(null);
+  const location = useYourLocation();
   const sidebarRef = useRef<HTMLElement>(null);
 
   const visible = filterEvents(events, filters);
   const selectedId = selection?.id ?? null;
+  const you = location.fix?.position ?? null;
 
   const selectFromList = (id: string) => setSelection({ id, from: "list" });
   const selectFromMap = (id: string) => setSelection({ id, from: "map" });
@@ -61,15 +66,28 @@ export function Explorer({ events }: { events: Event[] }) {
               {visible.length} {visible.length === 1 ? "event" : "events"}
             </p>
           </div>
+          <LocationControl location={location} onLocate={location.locate} />
           <EventFilterBar filters={filters} onChange={changeFilters} boundary={() => sidebarRef.current} />
         </header>
         <div className="flex-1 overflow-y-auto px-5 pb-5">
-          <EventList events={visible} selectedId={selectedId} onSelect={selectFromList} onClearFilters={clearFilters} />
+          <EventList
+            events={visible}
+            you={you}
+            selectedId={selectedId}
+            onSelect={selectFromList}
+            onClearFilters={clearFilters}
+          />
         </div>
       </aside>
 
       <main className="flex-1" aria-label="Map">
-        <EventMap events={visible} selection={selection} onSelect={selectFromMap} onDeselect={deselect} />
+        <EventMap
+          events={visible}
+          yourFix={location.fix}
+          selection={selection}
+          onSelect={selectFromMap}
+          onDeselect={deselect}
+        />
       </main>
     </div>
   );

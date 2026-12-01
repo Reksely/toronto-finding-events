@@ -17,3 +17,7 @@
 **GrokBot**: the separate agent that searches the web for Events and records them. It is the only thing that adds or changes Events.
 
 **Explorer**: the screen people use. It has the Event list on the left and the map on the right.
+
+**Your location**: where the viewer is, as their browser reports it after they allow it. It stays in the browser and is never stored or sent anywhere.
+
+**Distance**: the straight-line distance from Your location to an Event's Venue, such as "2.4 km away". It is not a walking or driving route.

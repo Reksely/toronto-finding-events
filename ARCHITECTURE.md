@@ -43,13 +43,15 @@ src/
     events.ts                  Event type + getUpcomingEvents() (the only Supabase call)
     filter-events.ts           filterEvents(events, filters): pure, no React
     format-event.ts            Toronto-time date line + price line, shared by card and map popup
+    distance.ts                Distance from Your location to a Venue (haversine) and its "2.4 km" text
     *.test.ts                  node:test files next to the code they test: `npm test`
   components/
     arc/                       Arc UI source (generated, do not hand-edit)
-    explorer.tsx               client: holds filters + selectedId, renders the three below
+    explorer.tsx               client: holds filters, selectedId and Your location, renders the four below
     event-filters.tsx          search field, category chips, date presets/range, free switch
+    your-location.tsx          useYourLocation() (browser geolocation) + the "Use my location" control
     event-list.tsx             Arc Cards (their parts reused by the map popup), scroll-into-view, empty state
-    event-map.tsx              Leaflet map; loaded with next/dynamic, ssr: false
+    event-map.tsx              Leaflet map with pins and the "you are here" dot; loaded with next/dynamic, ssr: false
 ```
 
 ## Flow of one page view
@@ -58,6 +60,7 @@ src/
 2. It passes the full array to `<Explorer>`, a client component.
 3. `Explorer` holds two pieces of state: `filters` and `selectedId`. `filterEvents()` turns `events + filters` into `visible`, and both `EventList` and `EventMap` render from `visible`.
 4. When a card is clicked, `selectedId` is set and the map flies to the pin and opens its popup. When a pin is clicked, `selectedId` is set and the list scrolls to and highlights the card.
+5. When the viewer presses "Use my location" (or already allowed it), `useYourLocation()` reads the browser's position. Cards and popups show the Distance to each Venue, and the map shows a "you are here" dot. The position never leaves the browser.
 
 ## Why filtering runs in the browser
 
