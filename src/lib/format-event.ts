@@ -77,3 +77,12 @@ export function formatPrice(event: Pick<Event, "is_free" | "price_text">): strin
 export function torontoDay(moment: Date): string {
   return moment.toLocaleDateString("en-CA", { timeZone: TORONTO });
 }
+
+/**
+ * Returns a Google Maps link with directions from wherever the viewer is to the Event's Venue.
+ * Uses the Venue name and address, not lat/lng, so Google shows the place by name.
+ */
+export function directionsUrl(event: Pick<Event, "venue_name" | "address">): string {
+  const destination = `${event.venue_name}, ${event.address}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+}

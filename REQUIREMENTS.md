@@ -17,8 +17,8 @@ Terms are defined in `GLOSSARY.md`. Field names are defined in `DATA_MODEL.md`.
 
 ### Event list
 
-- **R6** Each card shows the title, Category badge, date range (Toronto time), Venue name, a price line ("Free" or `price_text`) and the image if there is one.
-- **R7** Each card has a **"Sign up / Details"** button that opens the Sign-up URL in a new tab.
+- **R6** Each card shows the title, Category badge, date range (Toronto time), a price line ("Free" or `price_text`) and the image if there is one.
+- **R7** Each card has a **"Directions"** button that opens Google Maps directions to the Venue in a new tab, followed by a **"Sign up / Details"** button that opens the Sign-up URL in a new tab.
 - **R8** The list is sorted by `starts_at`, soonest first.
 - **R9** When no Event matches the filters, the list shows an empty state with a "Clear filters" action.
 
@@ -26,7 +26,7 @@ Terms are defined in `GLOSSARY.md`. Field names are defined in `DATA_MODEL.md`.
 
 - **R10** A Leaflet map centred on Toronto, using free street tiles (CARTO Voyager). Needs a free CARTO Basemaps key (`NEXT_PUBLIC_CARTO_KEY`).
 - **R11** There is one pin for each Event that has coordinates **and** passes the current filters. Events without coordinates appear in the list only.
-- **R12** Clicking a card moves the map to that Event's pin and opens its popup (title, date, Venue, sign-up link).
+- **R12** Clicking a card moves the map to that Event's pin and opens its popup (title, date, directions and sign-up links).
 - **R13** Clicking a pin highlights its card and scrolls the list to it.
 
 ### Search and filters

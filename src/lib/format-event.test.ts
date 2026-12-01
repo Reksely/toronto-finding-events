@@ -5,7 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatEventDates } from "./format-event.ts";
+import { directionsUrl, formatEventDates } from "./format-event.ts";
 
 /** Returns `text` with every Unicode space (Intl uses thin and narrow ones) as a plain space. */
 function plainSpaces(text: string): string {
@@ -31,4 +31,12 @@ test("a late-evening Event is dated by its Toronto day, not its UTC day", () => 
   // 03:00–04:00 UTC on Dec 6 is 10–11 PM on Dec 5 in Toronto: still a one-day Event.
   const line = formatEventDates("2026-12-06T03:00:00Z", "2026-12-06T04:00:00Z");
   assert.equal(plainSpaces(line), "Sat, Dec 5, 10:00 – 11:00 PM");
+});
+
+test("directions point Google Maps at the Venue name and address", () => {
+  const url = directionsUrl({ venue_name: "Toronto Zoo", address: "2000 Meadowvale Rd, Toronto, ON" });
+  assert.equal(
+    url,
+    "https://www.google.com/maps/dir/?api=1&destination=Toronto%20Zoo%2C%202000%20Meadowvale%20Rd%2C%20Toronto%2C%20ON",
+  );
 });

@@ -16,7 +16,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 import { Card } from "@/components/arc/card/card";
 import type { Event } from "@/lib/events";
-import { EventFacts, eventImage, SignUpButton } from "./event-list";
+import { EventActions, EventFacts, eventImage } from "./event-list";
 
 const TORONTO_CENTRE: [number, number] = [43.6532, -79.3832];
 const CITY_ZOOM = 12;
@@ -84,15 +84,14 @@ export function EventMap({ events, selection, onSelect, onDeselect }: EventMapPr
 
 /**
  * Returns the popup body for one Event: the same Arc Card as its list item, with
- * image, title, Category, dates, price, Venue and sign-up button (R12).
+ * image, title, Category, dates, price, directions and sign-up buttons (R12).
  */
 function EventPopup({ event }: { event: Event }) {
   return (
     <Card
       title={event.title}
       media={eventImage(event)}
-      meta={event.venue_name}
-      action={<SignUpButton event={event} />}
+      action={<EventActions event={event} />}
     >
       <EventFacts event={event} />
     </Card>

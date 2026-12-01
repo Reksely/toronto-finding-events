@@ -12,7 +12,7 @@ import { Button } from "@/components/arc/button/button";
 import { Card } from "@/components/arc/card/card";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import type { Event } from "@/lib/events";
-import { categoryLabel, formatEventDates, formatPrice } from "@/lib/format-event";
+import { categoryLabel, directionsUrl, formatEventDates, formatPrice } from "@/lib/format-event";
 import { useEffect, useRef } from "react";
 
 type EventListProps = {
@@ -62,7 +62,7 @@ export function EventList({ events, selectedId, onSelect, onClearFilters }: Even
 
 /**
  * Returns the list item for one Event: a card with image, title, Category, dates,
- * price, Venue and sign-up button (R6, R7), highlighted while selected.
+ * price, directions and sign-up buttons (R6, R7), highlighted while selected.
  */
 function EventCard({ event, selected, onSelect }: { event: Event; selected: boolean; onSelect: () => void }) {
   const itemRef = useRef<HTMLLIElement>(null);
@@ -77,8 +77,7 @@ function EventCard({ event, selected, onSelect }: { event: Event; selected: bool
       <Card
         title={event.title}
         media={eventImage(event)}
-        meta={event.venue_name}
-        action={<SignUpButton event={event} />}
+        action={<EventActions event={event} />}
         role="button"
         tabIndex={0}
         aria-pressed={selected}
@@ -122,19 +121,32 @@ export function EventFacts({ event }: { event: Event }) {
   );
 }
 
-/** Returns the button that opens the Event's Sign-up URL in a new tab. Shared with the map popup. */
-export function SignUpButton({ event }: { event: Event }) {
+/** Returns the card footer buttons: directions to the Venue, then the Sign-up URL. Shared with the map popup. */
+export function EventActions({ event }: { event: Event }) {
+  return (
+    <>
+      <ExternalLinkButton href={directionsUrl(event)} label={`Directions to ${event.venue_name}`}>
+        Directions
+      </ExternalLinkButton>
+      <ExternalLinkButton href={event.url}>Sign up / Details</ExternalLinkButton>
+    </>
+  );
+}
+
+/** Returns a button that opens `href` in a new tab without selecting the card it sits in. */
+function ExternalLinkButton({ href, label, children }: { href: string; label?: string; children: string }) {
   return (
     <Button
       size="sm"
       variant="secondary"
+      aria-label={label}
       onClick={(clickEvent) => {
-        // Signing up is not selecting: keep the click from reaching the card and moving the map.
+        // Opening a link is not selecting: keep the click from reaching the card and moving the map.
         clickEvent.stopPropagation();
-        window.open(event.url, "_blank", "noopener,noreferrer");
+        window.open(href, "_blank", "noopener,noreferrer");
       }}
     >
-      Sign up / Details
+      {children}
     </Button>
   );
 }
