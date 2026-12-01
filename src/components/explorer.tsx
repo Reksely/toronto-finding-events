@@ -9,6 +9,7 @@
  *                to its pin (R12); clicking a pin scrolls the list to its card (R13).
  */
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import type { Event } from "@/lib/events";
 import { filterEvents, NO_FILTERS, type EventFilters } from "@/lib/filter-events";
@@ -50,8 +51,9 @@ export function Explorer({ events }: { events: Event[] }) {
         style={{ borderColor: "var(--border)", background: "var(--background)" }}
       >
         <header className="flex flex-col gap-3 px-5 pt-5 pb-3">
-          <div className="flex items-baseline justify-between">
-            <h1 className="text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
+          <div className="flex items-center justify-between">
+            <h1 className="flex items-center gap-2.5 text-xl font-semibold" style={{ fontFamily: "var(--font-display)" }}>
+              <Image src="/logo.png" alt="" width={32} height={32} priority />
               Toronto Events
             </h1>
             {/* The count of matching Events (R18); polite so screen readers hear it change. */}
