@@ -32,8 +32,14 @@ export function Explorer({ events }: { events: Event[] }) {
   // A popup closing clears the selection only if it is still that Event's;
   // opening another pin's popup closes the old one after the new Event is already selected.
   const deselect = (id: string) => setSelection((current) => (current?.id === id ? null : current));
+  /** Applies new filters, and drops the selection if they hide the selected Event. */
+  const changeFilters = (next: EventFilters) => {
+    setFilters(next);
+    const stillVisible = filterEvents(events, next).some((event) => event.id === selection?.id);
+    if (!stillVisible) setSelection(null);
+  };
   // With nothing upcoming at all, no filter is hiding anything, so the list offers no "Clear filters".
-  const clearFilters = events.length > 0 ? () => setFilters(NO_FILTERS) : null;
+  const clearFilters = events.length > 0 ? () => changeFilters(NO_FILTERS) : null;
 
   return (
     <div className="flex h-dvh">
@@ -51,7 +57,7 @@ export function Explorer({ events }: { events: Event[] }) {
               {visible.length} {visible.length === 1 ? "event" : "events"}
             </p>
           </div>
-          <EventFilterBar filters={filters} onChange={setFilters} />
+          <EventFilterBar filters={filters} onChange={changeFilters} />
         </header>
         <div className="flex-1 overflow-y-auto px-5 pb-5">
           <EventList events={visible} selectedId={selectedId} onSelect={selectFromList} onClearFilters={clearFilters} />

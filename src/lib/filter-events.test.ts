@@ -72,6 +72,12 @@ test("an evening Event is dated by its Toronto day: 8 PM Dec 5 is on the weekend
   assert.deepEqual(titles([evening], { date: { first: "2026-12-05", last: "2026-12-05" } }), ["Evening"]);
 });
 
+test("a run ending exactly at midnight does not count as running on the next day", () => {
+  const lateShow = makeEvent({ title: "Late show", starts_at: "2026-12-05T20:00:00-05:00", ends_at: "2026-12-06T00:00:00-05:00" });
+  assert.deepEqual(titles([lateShow], { date: { first: "2026-12-06", last: "2026-12-06" } }), []);
+  assert.deepEqual(titles([lateShow], { date: { first: "2026-12-05", last: "2026-12-05" } }), ["Late show"]);
+});
+
 test("free only keeps just the free Events (R17)", () => {
   const events = [makeEvent({ title: "Free", is_free: true }), makeEvent({ title: "Paid", is_free: false })];
   assert.deepEqual(titles(events, { freeOnly: true }), ["Free"]);

@@ -8,12 +8,29 @@ import type { Category, Event } from "./events";
 
 const TORONTO = "America/Toronto";
 
-/** Every Category, in the order the filter chips show them. Kept here, not in events.ts, so client code doesn't bundle Supabase. */
-export const CATEGORIES: Category[] = ["holiday", "market", "music", "arts", "outdoor", "food", "family", "sports", "other"];
+/**
+ * The display label of every Category, in the order the filter chips show them.
+ * A Record, so TypeScript flags a Category added to events.ts but missing here.
+ * Kept here, not in events.ts, so client code doesn't bundle Supabase.
+ */
+const CATEGORY_LABELS: Record<Category, string> = {
+  holiday: "Holiday",
+  market: "Market",
+  music: "Music",
+  arts: "Arts",
+  outdoor: "Outdoor",
+  food: "Food",
+  family: "Family",
+  sports: "Sports",
+  other: "Other",
+};
+
+/** Every Category, in chip order. */
+export const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
 
 /** Returns a Category as a display label: "holiday" -> "Holiday". */
 export function categoryLabel(category: Category): string {
-  return category[0].toUpperCase() + category.slice(1);
+  return CATEGORY_LABELS[category];
 }
 
 /**

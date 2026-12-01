@@ -63,6 +63,8 @@ export function presetDays(preset: DatePreset, now?: Date): DayRange | null {
 
   // Read the clock only past this point: Next refuses to prerender a page that reads it,
   // and the page is prerendered with "Any time", so this runs only in the browser.
+  // shortcut: "today" is read on each render, so a tab left open past midnight keeps
+  // yesterday's preset until any filter changes; re-render at Toronto midnight if that matters.
   const today = torontoDay(now ?? new Date());
 
   if (preset === "today") return { first: today, last: today };
@@ -88,8 +90,13 @@ function matchesText(event: Event, search: string): boolean {
 
 /** Returns true when the Event's run shares at least one Toronto day with `days` (R16). */
 function runOverlaps(event: Event, days: DayRange): boolean {
-  const firstDayOfRun = torontoDay(new Date(event.starts_at));
-  const lastDayOfRun = torontoDay(new Date(event.ends_at));
+  const start = Date.parse(event.starts_at);
+  const end = Date.parse(event.ends_at);
+  // A run ending exactly at midnight doesn't touch the new day: date it by the moment just before.
+  const lastMoment = end > start ? end - 1 : end;
+
+  const firstDayOfRun = torontoDay(new Date(start));
+  const lastDayOfRun = torontoDay(new Date(lastMoment));
   return firstDayOfRun <= days.last && lastDayOfRun >= days.first;
 }
 
