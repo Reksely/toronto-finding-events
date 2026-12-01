@@ -1,0 +1,76 @@
+# Architecture
+
+## System
+
+```
+ GrokBot (separate)                    this repo
+ ───────────────────                   ──────────────────────────────────────────
+ web search → filter →  upsert   ┌──────────────┐  select (anon)  ┌───────────────┐
+ geocode → Event rows  ────────▶ │  Supabase    │ ◀────────────── │ Next.js page  │
+   (service-role key)            │  events      │                 │ (server)      │
+                                 └──────────────┘                 └──────┬────────┘
+                                                                         │ events[] as props
+                                                                  ┌──────▼────────┐
+                                                                  │ Explorer      │
+                                                                  │ (client)      │
+                                                                  │ filters, list,│
+                                                                  │ Leaflet map   │
+                                                                  └───────────────┘
+```
+
+Data only moves one way: GrokBot → Supabase → app. The app has no API routes and never writes to the database.
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript. Read `node_modules/next/dist/docs/` before using a Next API. |
+| Database | Supabase Postgres, accessed with `@supabase/supabase-js` and the anon key |
+| UI components | Arc UI (`@uiarc/*`), copied into `src/components/arc/` by the shadcn CLI |
+| Layout | Tailwind 4, used only for page structure (the split, spacing) |
+| Map | Leaflet + `react-leaflet`, CARTO Dark Matter tiles |
+| Hosting | Local `npm run dev` for now. Vercel later. |
+
+## Code layout
+
+```
+supabase/schema.sql            table, constraints, RLS: run once in Supabase
+src/
+  app/
+    layout.tsx                 <html data-theme="dark">, imports Arc foundation.css
+    page.tsx                   Server Component: getUpcomingEvents() → <Explorer events>
+  lib/
+    events.ts                  Event type + getUpcomingEvents() (the only Supabase call)
+    filter-events.ts           filterEvents(events, filters): pure, no React
+  components/
+    arc/                       Arc UI source (generated, do not hand-edit)
+    explorer.tsx               client: holds filters + selectedId, renders the three below
+    event-filters.tsx          search field, category chips, date presets/range, free switch
+    event-list.tsx             Arc Cards, scroll-into-view on selection, empty state
+    event-map.tsx              Leaflet map; loaded with next/dynamic, ssr: false
+```
+
+## Flow of one page view
+
+1. `page.tsx` runs on the server and calls `getUpcomingEvents()`: `select * from events where ends_at >= now() order by starts_at`. The page is re-rendered at least every 5 minutes so new GrokBot rows appear (R3). Use the Next 16 caching API for that.
+2. It passes the full array to `<Explorer>`, a client component.
+3. `Explorer` holds two pieces of state: `filters` and `selectedId`. `filterEvents()` turns `events + filters` into `visible`, and both `EventList` and `EventMap` render from `visible`.
+4. When a card is clicked, `selectedId` is set and the map flies to the pin and opens its popup. When a pin is clicked, `selectedId` is set and the list scrolls to and highlights the card.
+
+## Why filtering runs in the browser
+
+A city's upcoming leisure Events number in the hundreds, so filtering them in memory takes well under a millisecond and makes the filters feel instant. When the table grows past a few thousand upcoming rows, move the filters into the Supabase query (see `DECISIONS.md` D4).
+
+## Time
+
+The database stores times as `timestamptz`. All display text and date presets ("Today", "This weekend") use **America/Toronto**, whatever timezone the viewer is in.
+
+## Environment variables
+
+| Name | Where | Purpose |
+|---|---|---|
+| `SUPABASE_URL` | `.env.local` | Project URL |
+| `SUPABASE_ANON_KEY` | `.env.local` | Read-only access through RLS. Only used on the server. |
+| `ARC_PRO_TOKEN` | `.env.local` | Arc UI Pro licence |
+
+Every `.env*` file is gitignored. The service-role key belongs to GrokBot and never goes into this repo.

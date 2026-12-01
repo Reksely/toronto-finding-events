@@ -1,0 +1,39 @@
+# Decisions
+
+Each entry records a choice a future reader might question. Add new ones at the bottom and never renumber.
+
+## D1: Supabase (Postgres) as the shared database
+
+GrokBot and the app run separately, so they need a database both can reach. We chose Supabase over MongoDB Atlas and SQLite because it enforces a strict schema (bad GrokBot rows are rejected when written, before they can break the app), it has row-level security that makes a read-only app key easy, and its JS client is a single dependency.
+
+## D2: The app is read-only; GrokBot owns every write
+
+The app uses the anon key, which RLS limits to `SELECT`. GrokBot uses the service-role key. This keeps the app small (no API routes, no write paths to secure) and means bad data is always fixed in GrokBot, not patched over in the UI. Deciding what is "leisure", removing duplicates and geocoding are all GrokBot's job for the same reason.
+
+## D3: The Sign-up URL is an Event's identity
+
+GrokBot will find the same Event again and again. Keying upserts on a unique `url` updates the row and never duplicates it, with no fuzzy matching on title or date. The trade-off is that one Event listed on two different sites becomes two rows. We accept that for now.
+
+## D4: Load every upcoming Event once and filter in the browser
+
+There are hundreds of rows, not millions. A single server-side query plus a pure `filterEvents()` makes the filters instant and needs no API routes. Revisit this when there are more than a few thousand upcoming rows: move the filters into the Supabase query at that point.
+
+## D5: One row per run, with date filters matching on overlap
+
+A holiday market open daily for six weeks is one Event (`starts_at` to `ends_at`, with hours in `schedule_text`). The other option was one row per day, which would fill the list with near-copies. Because of this choice, date filters must match whenever the two date ranges overlap, not only when the start date falls inside the range.
+
+## D6: Leaflet with CARTO tiles, not Google Maps
+
+Google Maps needs an API key with billing turned on, which is setup we don't have time for in a 60-minute build. Leaflet with free CARTO Dark Matter tiles gives pan, zoom, pins and popups with no key, and its dark style matches the Arc dark theme. The "Google Maps style" in the brief refers to the list-beside-map layout, not to Google's map tiles.
+
+## D7: Arc UI for the visible UI, Tailwind only for layout
+
+The brief asks for Arc UI Pro and its colour scheme. Arc components are styled with CSS variables and CSS modules (`--background`, `--surface`, `--accent`, …), and they're copied into `src/components/arc/` by the shadcn CLI. Tailwind was already installed, so we keep it, but only for the page structure. Any colour, radius or font comes from Arc's variables, so the look stays consistent.
+
+## D8: How Arc UI Pro is accessed
+
+Arc's docs say Pro components unlock by signing in to Arc's MCP server (`https://uiarc.dev/api/mcp`); they don't describe a token. We keep the licence token we were given in `.env.local` as `ARC_PRO_TOKEN` (gitignored, never written into a doc or into code). If signing in doesn't unlock Pro during the build, we use the free Arc components, which cover everything in `REQUIREMENTS.md`.
+
+## D9: Dark theme only
+
+A single theme halves the styling work and matches the dark map tiles. A light theme is on the Later list in the roadmap.
