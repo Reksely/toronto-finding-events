@@ -4,9 +4,34 @@
  * All dates are shown in Toronto time, whatever the viewer's timezone
  * (ARCHITECTURE.md, "Time").
  */
-import type { Event } from "./events";
+import type { Category, Event } from "./events";
 
 const TORONTO = "America/Toronto";
+
+/**
+ * The display label of every Category, in the order the filter chips show them.
+ * A Record, so TypeScript flags a Category added to events.ts but missing here.
+ * Kept here, not in events.ts, so client code doesn't bundle Supabase.
+ */
+const CATEGORY_LABELS: Record<Category, string> = {
+  holiday: "Holiday",
+  market: "Market",
+  music: "Music",
+  arts: "Arts",
+  outdoor: "Outdoor",
+  food: "Food",
+  family: "Family",
+  sports: "Sports",
+  other: "Other",
+};
+
+/** Every Category, in chip order. */
+export const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[];
+
+/** Returns a Category as a display label: "holiday" -> "Holiday". */
+export function categoryLabel(category: Category): string {
+  return CATEGORY_LABELS[category];
+}
 
 /**
  * Returns the date line for an Event's run, in Toronto time:
@@ -49,6 +74,6 @@ export function formatPrice(event: Pick<Event, "is_free" | "price_text">): strin
 }
 
 /** Returns the Toronto calendar day of `moment` as "YYYY-MM-DD" (the en-CA date format). */
-function torontoDay(moment: Date): string {
+export function torontoDay(moment: Date): string {
   return moment.toLocaleDateString("en-CA", { timeZone: TORONTO });
 }
