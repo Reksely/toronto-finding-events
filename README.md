@@ -34,3 +34,21 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Arc UI
+
+Components come from [Arc](https://uiarc.dev) through the shadcn CLI. The registries are set in `components.json`, and the design tokens are imported in `src/app/layout.tsx`.
+
+Free components need no setup:
+
+```bash
+npx shadcn@latest add @uiarc/button
+```
+
+Pro components need an Arc Pro seat. Create your own token at https://uiarc.dev/account#pro-access, copy `.env.example` to `.env.local`, and set `ARC_PRO_TOKEN`. Tokens are personal under the Arc Pro license, so don't commit or share them.
+
+```bash
+npx shadcn@latest add @uiarc-pro/dock
+```
+
+Installed components live in `src/components/arc/` and are committed, so they work for everyone without a token.
