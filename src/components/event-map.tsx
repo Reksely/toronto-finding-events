@@ -24,9 +24,9 @@ const SELECTED_ZOOM = 15;
 /** The popup Card's width in px: about the list's card width, so the two read as the same Card. */
 const POPUP_WIDTH = 288;
 
-// CARTO Dark Matter: free key, matches the Arc dark theme (DECISIONS.md D6).
+// CARTO Voyager: free key, coloured streets, parks and labels that read like a street map (DECISIONS.md D6).
 // Without a valid key CARTO serves "API key required" watermark tiles instead of the map.
-const TILES_URL = `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${process.env.NEXT_PUBLIC_CARTO_KEY ?? ""}`;
+const TILES_URL = `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${process.env.NEXT_PUBLIC_CARTO_KEY ?? ""}`;
 const TILES_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 

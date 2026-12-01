@@ -28,6 +28,8 @@ Google Maps needs an API key with billing turned on, which is setup we don't hav
 
 Update (Nov 2026): CARTO Basemaps now require a key and serve watermark tiles without one. The key is free with no billing (up to 5M requests a month non-commercial, 1M commercial), so the decision stands. It goes in `NEXT_PUBLIC_CARTO_KEY`.
 
+Update (Nov 2026): The map uses CARTO Voyager instead of Dark Matter. On the all-black tiles streets were hard to make out; Voyager shows coloured roads, parks, water and street names under the same key. Pins are now dark with a light ring (`.event-pin` in `globals.css`) so they stand out on the light tiles. The sidebar stays dark (D9).
+
 ## D7: Arc UI for the visible UI, Tailwind only for layout
 
 The brief asks for Arc UI Pro and its colour scheme. Arc components are styled with CSS variables and CSS modules (`--background`, `--surface`, `--accent`, …), and they're copied into `src/components/arc/` by the shadcn CLI. Tailwind was already installed, so we keep it, but only for the page structure. Any colour, radius or font comes from Arc's variables, so the look stays consistent.

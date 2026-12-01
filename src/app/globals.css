@@ -16,9 +16,9 @@ body {
  * and popups with Arc's dark tokens. CSS beats the SVG attributes Leaflet sets.
  */
 .event-pin {
-  stroke: var(--background);
+  stroke: var(--accent);
   stroke-width: 2;
-  fill: var(--accent);
+  fill: var(--background);
   fill-opacity: 0.9;
 }
 
