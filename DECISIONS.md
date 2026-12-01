@@ -32,7 +32,7 @@ The brief asks for Arc UI Pro and its colour scheme. Arc components are styled w
 
 ## D8: How Arc UI Pro is accessed
 
-Arc's docs say Pro components unlock by signing in to Arc's MCP server (`https://uiarc.dev/api/mcp`); they don't describe a token. We keep the licence token we were given in `.env.local` as `ARC_PRO_TOKEN` (gitignored, never written into a doc or into code). If signing in doesn't unlock Pro during the build, we use the free Arc components, which cover everything in `REQUIREMENTS.md`.
+Pro components come from a second shadcn registry, `@uiarc-pro` in `components.json`, which sends `Authorization: Bearer ${ARC_PRO_TOKEN}`. The token lives only in `.env.local` (gitignored), and `.env.example` lists the variable with no value. Add Pro components with `npx shadcn@latest add @uiarc-pro/<name>`. Free components (`@uiarc/<name>`) cover everything in `REQUIREMENTS.md`, so Pro is optional.
 
 ## D9: Dark theme only
 
