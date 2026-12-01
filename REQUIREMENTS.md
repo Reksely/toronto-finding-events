@@ -24,7 +24,7 @@ Terms are defined in `GLOSSARY.md`. Field names are defined in `DATA_MODEL.md`.
 
 ### Map
 
-- **R10** A Leaflet map centred on Toronto, using free dark tiles (CARTO Dark Matter). No API key is needed.
+- **R10** A Leaflet map centred on Toronto, using free dark tiles (Esri Dark Gray Canvas, see DECISIONS.md D11). No API key is needed.
 - **R11** There is one pin for each Event that has coordinates **and** passes the current filters. Events without coordinates appear in the list only.
 - **R12** Clicking a card moves the map to that Event's pin and opens its popup (title, date, Venue, sign-up link).
 - **R13** Clicking a pin highlights its card and scrolls the list to it.

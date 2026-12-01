@@ -28,7 +28,7 @@ Data only moves one way: GrokBot → Supabase → app. The app has no API routes
 | Database | Supabase Postgres, accessed with `@supabase/supabase-js` and the anon key |
 | UI components | Arc UI (`@uiarc/*`), copied into `src/components/arc/` by the shadcn CLI |
 | Layout | Tailwind 4, used only for page structure (the split, spacing) |
-| Map | Leaflet + `react-leaflet`, CARTO Dark Matter tiles |
+| Map | Leaflet + `react-leaflet`, Esri Dark Gray Canvas tiles (D11) |
 | Hosting | Local `npm run dev` for now. Vercel later. |
 
 ## Code layout

@@ -41,3 +41,7 @@ A single theme halves the styling work and matches the dark map tiles. A light t
 ## D10: The Tailwind loader skips `*.module.css`
 
 The scaffold's `next.config.ts` ran `@tailwindcss/turbopack` over every `*.css` file and renamed the output `as: "*.css"`. For Arc's CSS modules, that rename turned `card.module.css` into plain CSS, which left every Arc component with `class=""` and no styles. The rule now has a `condition` that excludes `.module.css`. Tailwind still processes `globals.css`, and Arc's modules go through Next's own CSS-module pipeline.
+
+## D11: Esri Dark Gray Canvas tiles replace CARTO Dark Matter
+
+From 1 December 2026 CARTO serves an "API KEY REQUIRED" placeholder for every basemap tile requested without a valid key (it takes one as `?key=` on `basemaps.cartocdn.com/rastertiles/...`). Our CARTO key still got the placeholder, and fixing that waits on CARTO's dashboard. Esri's Dark Gray Canvas loads with no key, is just as dark, and keeps the rest of D6 (Leaflet, no billing). It has two layers, the base map and the labels drawn over it, and no tiles above zoom 16. Attribution must say "Powered by Esri". To return to CARTO, put the key in a `NEXT_PUBLIC_` env var and add it to the tile URL; it is sent from the browser, so restrict it to the site's domain in CARTO's dashboard.

@@ -21,10 +21,15 @@ const TORONTO_CENTRE: [number, number] = [43.6532, -79.3832];
 const CITY_ZOOM = 12;
 const SELECTED_ZOOM = 15;
 
-// CARTO Dark Matter: free, no API key, matches the Arc dark theme (DECISIONS.md D6).
-const TILES_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+// Esri Dark Gray Canvas: needs no API key and matches the Arc dark theme (DECISIONS.md D11).
+// Two layers: the dark base map, then street and place labels drawn over it.
+const ESRI_TILES = "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas";
+const BASE_TILES_URL = `${ESRI_TILES}/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
+const LABEL_TILES_URL = `${ESRI_TILES}/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`;
+// Esri has no tiles past this zoom; Leaflet stretches the last ones instead of showing blanks.
+const ESRI_MAX_ZOOM = 16;
 const TILES_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  'Powered by <a href="https://www.esri.com">Esri</a> &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 /**
  * The Event picked in either panel, and which panel it was picked in.
@@ -47,7 +52,8 @@ export function EventMap({ events, selection, onSelect, onDeselect }: EventMapPr
 
   return (
     <MapContainer center={TORONTO_CENTRE} zoom={CITY_ZOOM} className="h-full w-full">
-      <TileLayer url={TILES_URL} attribution={TILES_ATTRIBUTION} />
+      <TileLayer url={BASE_TILES_URL} attribution={TILES_ATTRIBUTION} maxNativeZoom={ESRI_MAX_ZOOM} />
+      <TileLayer url={LABEL_TILES_URL} maxNativeZoom={ESRI_MAX_ZOOM} />
       {events.map((event) => {
         // No coordinates from GrokBot: listed, but no pin (R11).
         if (event.lat === null || event.lng === null) return null;
