@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  Built for the <a href="https://grok.com/product/bot">Grok Bot</a> Hackathon.
+</p>
+
+<p align="center">
+  <a href="https://grok.com/product/bot"><img src="https://img.shields.io/badge/Built_for-Grok_Bot_Hackathon-fff?labelColor=000" alt="Built for the Grok Bot Hackathon"></a>
   <img src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs" alt="Next.js 16">
   <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19">
   <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white" alt="Supabase">
